@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARENAFUTSAL - Booking Futsal Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; color: #111827; }
+    .lime-accent { background-color: #c8f560; color: #111827; }
+    .lime-accent:hover { background-color: #b7eb44; }
+    .dark-hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    .slot-tersedia { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; cursor: pointer; }
+    .slot-tersedia:hover { background-color: #bbf7d0; }
+    .slot-dibooking { background-color: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; cursor: not-allowed; }
+    .slot-digunakan { background-color: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; cursor: not-allowed; }
+    .slot-lewat { background-color: #f3f4f6; color: #9ca3af; border: 1px solid #e5e7eb; cursor: not-allowed; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- NAVBAR -->
+  <header id="navbar" class="bg-white border-b border-gray-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="navigate('beranda')">
+        <div class="w-8 h-8 rounded-lg lime-accent flex items-center justify-center font-black text-sm">AF</div>
+        <span class="font-black tracking-tight text-lg">ARENAFUTSAL</span>
+      </div>
+
+      <nav id="nav-user-links" class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+        <button onclick="navigate('beranda')" class="hover:text-black transition">Beranda</button>
+        <button onclick="navigate('lapangan')" class="hover:text-black transition">Lapangan</button>
+        <button onclick="navigate('jadwal')" class="hover:text-black transition">Jadwal</button>
+        <button onclick="navigate('alat')" class="hover:text-black transition">Sewa Alat</button>
+      </nav>
+
+      <div id="nav-auth-area" class="flex items-center gap-3 text-sm">
+        <span id="user-badge" class="hidden font-semibold px-3 py-1 bg-gray-100 rounded-full text-gray-800"></span>
+        <button id="btn-login-nav" onclick="navigate('login')" class="px-4 py-2 rounded-lg font-semibold bg-gray-900 text-white hover:bg-gray-800">Masuk</button>
+        <button id="btn-logout-nav" onclick="logout()" class="hidden px-3 py-1.5 rounded-lg font-medium border border-gray-300 hover:bg-gray-100 text-gray-700">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1">
+
+    <!-- 1. AUTH VIEW (Page 1, 2, 3 Figma) -->
+    <section id="view-login" class="hidden max-w-4xl mx-auto my-10 px-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden grid md:grid-cols-2">
+        <div class="dark-hero text-white p-8 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/10 text-[#c8f560] mb-4" id="auth-tag">UNTUK PEMAIN FUTSAL</span>
+            <h1 class="text-3xl font-black leading-tight mb-3" id="auth-hero-title">WAKTUNYA MAIN FUTSAL.</h1>
+            <p class="text-gray-300 text-sm" id="auth-hero-desc">Booking lapangan dan lengkapi kebutuhan tim dalam satu akun.</p>
+          </div>
+          <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-gray-400">
+            <span>ARENAFUTSAL SYSTEM</span>
+            <button onclick="navigate('beranda')" class="text-white hover:underline">→ Ke Beranda</button>
+          </div>
+        </div>
+
+        <div class="p-8">
+          <div class="flex gap-2 p-1 bg-gray-100 rounded-xl mb-6 text-xs font-semibold">
+            <button id="tab-penyewa" onclick="switchAuthRole('penyewa')" class="flex-1 py-2 rounded-lg bg-white shadow-sm text-gray-900">Penyewa</button>
+            <button id="tab-admin" onclick="switchAuthRole('admin')" class="flex-1 py-2 rounded-lg text-gray-500">Admin</button>
+          </div>
+
+          <h2 id="auth-form-title" class="text-xl font-extrabold mb-1">MASUK PENYEWA</h2>
+          <p id="auth-form-sub" class="text-xs text-gray-500 mb-5">Masukkan username dan kata sandi akun Arena Anda.</p>
+
+          <form onsubmit="handleAuth(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Username</label>
+              <input type="text" id="auth-username" required placeholder="Masukkan username" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Kata sandi</label>
+              <input type="password" id="auth-password" required placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-black" />
+              <p id="password-hint" class="hidden text-[11px] text-gray-400 mt-1">Gunakan minimal 10 karakter.</p>
+            </div>
+            <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl font-bold text-sm lime-accent transition">Masuk sebagai penyewa →</button>
+          </form>
+
+          <div id="auth-toggle-register" class="mt-5 text-center text-xs text-gray-600">
+            Belum punya akun? <button onclick="toggleRegisterMode()" class="font-bold text-black underline" id="auth-register-link">Daftar sebagai penyewa</button>
+          </div>
+          <div id="auth-admin-note" class="hidden mt-5 text-center text-xs text-gray-400">
+            Akses admin diberikan oleh pengelola Arena.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BERANDA VIEW (Page 4 Figma) -->
+    <section id="view-beranda" class="max-w-6xl mx-auto px-4 py-8">
+      <div class="dark-hero rounded-3xl p-8 md:p-14 text-white relative overflow-hidden">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#c8f560] text-xs font-bold mb-5">
+            <span>●</span> BOOKING FUTSAL ONLINE
+          </div>
+          <h1 class="text-4xl md:text-5xl font-black tracking-tight leading-none mb-4">
+            SIAP MAIN?<br><span class="text-[#c8f560]">BOOKING SEKARANG.</span>
+          </h1>
+          <p class="text-gray-300 text-sm md:text-base mb-8">
+            Pilih lapangan, atur jadwal, dan lengkapi perlengkapan timmu dalam satu tempat.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="navigate('jadwal')" class="px-6 py-3.5 rounded-xl font-bold text-sm lime-accent transition">
+              Cek Jadwal Lapangan →
+            </button>
+            <button onclick="navigate('lapangan')" class="px-6 py-3.5 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 transition">
+              Lihat Daftar Lapangan
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LAPANGAN VIEW (Page 5 Figma) -->
+    <section id="view-lapangan" class="max-w-6xl mx-auto px-4 py-8">
+      <div class="flex items-end justify-between mb-6">
+        <div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider">01 LAPANGAN</span>
+          <h2 class="text-2xl font-black">PILIH LAPANGANMU</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 bg-gray-200 rounded-full">3 lapangan indoor</span>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Lapangan A -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold bg-gray-100 rounded-md mb-3">INDOOR</span>
+            <h3 class="text-xl font-black mb-1">LAPANGAN A</h3>
+            <p class="text-sm font-medium text-gray-700 mb-2">Vinyl sport 25×15 m</p>
+            <p class="text-xs text-gray-500 mb-6">Ruang ganti, tribun mini, lampu LED</p>
+          </div>
+          <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+            <div>
+              <span class="text-lg font-black">Rp120.000</span>
+              <span class="text-xs text-gray-500">/jam</span>
+            </div>
+            <button onclick="selectFieldAndGo('Lapangan A')" class="px-4 py-2 rounded-xl text-xs font-bold lime-accent">Lihat Jadwal →</button>
+          </div>
+        </div>
+
+        <!-- Lapangan B -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold bg-gray-100 rounded-md mb-3">INDOOR</span>
+            <h3 class="text-xl font-black mb-1">LAPANGAN B</h3>
+            <p class="text-sm font-medium text-gray-700 mb-2">Sintetis 22×12 m</p>
+            <p class="text-xs text-gray-500 mb-6">Ruang ganti, area parkir</p>
+          </div>
+          <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+            <div>
+              <span class="text-lg font-black">Rp100.000</span>
+              <span class="text-xs text-gray-500">/jam</span>
+            </div>
+            <button onclick="selectFieldAndGo('Lapangan B')" class="px-4 py-2 rounded-xl text-xs font-bold lime-accent">Lihat Jadwal →</button>
+          </div>
+        </div>
+
+        <!-- Lapangan C -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between shadow-sm">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold bg-gray-100 rounded-md mb-3">INDOOR</span>
+            <h3 class="text-xl font-black mb-1">LAPANGAN C</h3>
+            <p class="text-sm font-medium text-gray-700 mb-2">Interlock 20×10 m</p>
+            <p class="text-xs text-gray-500 mb-6">Toilet, kantin</p>
+          </div>
+          <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+            <div>
+              <span class="text-lg font-black">Rp90.000</span>
+              <span class="text-xs text-gray-500">/jam</span>
+            </div>
+            <button onclick="selectFieldAndGo('Lapangan C')" class="px-4 py-2 rounded-xl text-xs font-bold lime-accent">Lihat Jadwal →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JADWAL VIEW (Page 6 Figma) -->
+    <section id="view-jadwal" class="max-w-6xl mx-auto px-4 py-8">
+      <div class="mb-6">
+        <span class="text-xs font-bold text-gray-400 tracking-wider">02 JADWAL</span>
+        <h2 class="text-2xl font-black">JADWAL LAPANGAN</h2>
+        <p class="text-xs text-gray-500 mt-1">Pilih jam mulai, lalu tentukan durasi · WIB</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-gray-100">
+          <div class="flex items-center gap-2">
+            <input type="date" id="schedule-date" value="2026-12-09" onchange="renderSchedule()" class="px-3 py-2 border border-gray-300 rounded-xl text-sm font-semibold" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="filter-lapangan" onchange="renderSchedule()" class="px-3 py-2 border border-gray-300 rounded-xl text-sm font-semibold bg-white">
+              <option value="ALL">Semua lapangan</option>
+              <option value="Lapangan A">Lapangan A</option>
+              <option value="Lapangan B">Lapangan B</option>
+              <option value="Lapangan C">Lapangan C</option>
+            </select>
+
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-md slot-tersedia">Tersedia</span>
+              <span class="px-2.5 py-1 rounded-md slot-dibooking">Dibooking</span>
+              <span class="px-2.5 py-1 rounded-md slot-digunakan">Digunakan</span>
+              <span class="px-2.5 py-1 rounded-md slot-lewat">Lewat</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="schedule-container" class="mt-6 space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- 5. SEWA ALAT VIEW (Page 7 Figma) -->
+    <section id="view-alat" class="max-w-6xl mx-auto px-4 py-8">
+      <div class="flex items-end justify-between mb-6">
+        <div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider">03 PERLENGKAPAN</span>
+          <h2 class="text-2xl font-black">SEWA ALAT FUTSAL</h2>
+        </div>
+        <span id="cart-summary-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-gray-900 text-white">0 item dipilih untuk booking</span>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold">Bola Futsal</h3>
+            <p class="text-xs text-gray-500 mt-1 mb-4">Bola ukuran standar pertandingan</p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+            <span class="font-bold text-sm">Rp15.000 <span class="text-gray-400 font-normal">/ sesi</span></span>
+            <div class="flex items-center gap-2">
+              <button onclick="updateEquipment('bola', -1)" class="w-8 h-8 rounded-lg border border-gray-300 font-bold">-</button>
+              <span id="qty-bola" class="w-6 text-center font-bold text-sm">0</span>
+              <button onclick="updateEquipment('bola', 1)" class="w-8 h-8 rounded-lg lime-accent font-bold">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold">Cone Latihan</h3>
+            <p class="text-xs text-gray-500 mt-1 mb-4">Set cone untuk latihan dan pemanasan</p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+            <span class="font-bold text-sm">Rp10.000 <span class="text-gray-400 font-normal">/ sesi</span></span>
+            <div class="flex items-center gap-2">
+              <button onclick="updateEquipment('cone', -1)" class="w-8 h-8 rounded-lg border border-gray-300 font-bold">-</button>
+              <span id="qty-cone" class="w-6 text-center font-bold text-sm">0</span>
+              <button onclick="updateEquipment('cone', 1)" class="w-8 h-8 rounded-lg lime-accent font-bold">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-extrabold">Sepatu Futsal</h3>
+            <p class="text-xs text-gray-500 mt-1 mb-4">Sepatu sol datar, tersedia berbagai ukuran</p>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+            <span class="font-bold text-sm">Rp25.000 <span class="text-gray-400 font-normal">/ sesi</span></span>
+            <div class="flex items-center gap-2">
+              <button onclick="updateEquipment('sepatu', -1)" class="w-8 h-8 rounded-lg border border-gray-300 font-bold">-</button>
+              <span id="qty-sepatu" class="w-6 text-center font-bold text-sm">0</span>
+              <button onclick="updateEquipment('sepatu', 1)" class="w-8 h-8 rounded-lg lime-accent font-bold">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PANEL ADMIN VIEW (Page 9 & 10 Figma) -->
+    <section id="view-admin" class="hidden max-w-6xl mx-auto px-4 py-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold text-gray-400 tracking-wider">OPERASIONAL ARENA</span>
+          <h2 class="text-2xl font-black">PANEL ADMIN</h2>
+          <p class="text-xs text-gray-500">Pantau booking dan peminjaman alat per lapangan.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="date" id="admin-date" value="2026-12-09" onchange="renderAdmin()" class="px-3 py-2 border border-gray-300 rounded-xl text-sm font-semibold bg-white" />
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-white p-5 rounded-2xl border border-gray-200">
+          <p class="text-xs text-gray-500 font-semibold">Total booking</p>
+          <p id="admin-kpi-total" class="text-3xl font-black mt-1">3</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-gray-200">
+          <p class="text-xs text-gray-500 font-semibold">Lapangan sedang digunakan</p>
+          <p id="admin-kpi-active" class="text-3xl font-black mt-1 text-blue-600">1</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-gray-200">
+          <p class="text-xs text-gray-500 font-semibold">Unit alat dalam sesi aktif</p>
+          <p id="admin-kpi-tools" class="text-3xl font-black mt-1 text-emerald-600">2</p>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex gap-2 mb-5">
+        <button id="admin-tab-booking" onclick="switchAdminTab('booking')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-900 text-white">01 BOOKING · Transaksi Booking</button>
+        <button id="admin-tab-alat" onclick="switchAdminTab('alat')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-300 text-gray-700">02 PEMINJAMAN · Peminjam Alat</button>
+      </div>
+
+      <!-- 01 DAFTAR BOOKING -->
+      <div id="admin-panel-booking" class="bg-white rounded-2xl border border-gray-200 p-6 space-y-4"></div>
+
+      <!-- 02 PERALATAN PER LAPANGAN -->
+      <div id="admin-panel-alat" class="hidden bg-white rounded-2xl border border-gray-200 p-6">
+        <p class="text-xs text-gray-500 mb-4">Status peminjaman mengikuti jam booking, bukan pencatatan serah terima fisik.</p>
+        <div id="admin-equipment-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL BOOKING LAPANGAN (Page 8 Figma) -->
+  <div id="booking-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 class="text-xl font-black">BOOKING LAPANGAN</h3>
+          <p id="modal-subtitle" class="text-xs text-gray-500 mt-0.5">Lapangan A · Rabu, 9 Desember 2026</p>
+        </div>
+        <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold text-sm">✕</button>
+      </div>
+
+      <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200 mb-4">
+        <label class="block text-xs font-bold mb-1.5">Durasi bermain</label>
+        <select id="modal-duration" onchange="recalculateModalTotal()" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold">
+          <option value="1">1 jam</option>
+          <option value="2" selected>2 jam</option>
+          <option value="3">3 jam</option>
+        </select>
+        <p id="modal-time-price" class="text-xs text-gray-600 mt-2 font-medium">18:00–20:00 WIB · Rp240.000 untuk lapangan</p>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold mb-1">Nama pemesan</label>
+        <input type="text" id="modal-customer-name" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm font-semibold" value="Jakiday" />
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-bold mb-2">Tambahkan perlengkapan (opsional)</label>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between p-2.5 border border-gray-200 rounded-xl">
+            <div>
+              <p class="font-bold">Bola Futsal</p>
+              <p class="text-gray-500">Rp15.000</p>
+            </div>
+            <input type="number" id="modal-eq-bola" min="0" value="1" onchange="recalculateModalTotal()" class="w-16 px-2 py-1 border border-gray-300 rounded-lg text-center font-bold" />
+          </div>
+          <div class="flex items-center justify-between p-2.5 border border-gray-200 rounded-xl">
+            <div>
+              <p class="font-bold">Cone Latihan</p>
+              <p class="text-gray-500">Rp10.000</p>
+            </div>
+            <input type="number" id="modal-eq-cone" min="0" value="0" onchange="recalculateModalTotal()" class="w-16 px-2 py-1 border border-gray-300 rounded-lg text-center font-bold" />
+          </div>
+          <div class="flex items-center justify-between p-2.5 border border-gray-200 rounded-xl">
+            <div>
+              <p class="font-bold">Sepatu Futsal</p>
+              <p class="text-gray-500">Rp25.000</p>
+            </div>
+            <input type="number" id="modal-eq-sepatu" min="0" value="0" onchange="recalculateModalTotal()" class="w-16 px-2 py-1 border border-gray-300 rounded-lg text-center font-bold" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-gray-200 mb-4">
+        <span class="text-sm font-bold text-gray-600">Total sewa</span>
+        <span id="modal-grand-total" class="text-xl font-black">Rp255.000</span>
+      </div>
+
+      <button onclick="confirmBooking()" class="w-full py-3 rounded-xl font-bold text-sm lime-accent transition">Konfirmasi Booking</button>
+    </div>
+  </div>
+
+  <script>
+    const FIELD_RATES = { 'Lapangan A': 120000, 'Lapangan B': 100000, 'Lapangan C': 90000 };
+    const EQ_RATES = { bola: 15000, cone: 10000, sepatu: 25000 };
+    const HOURS = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+
+    let state = {
+      currentUser: { username: 'Jakiday', role: 'penyewa' },
+      authRole: 'penyewa',
+      isRegister: false,
+      cartEq: { bola: 1, cone: 0, sepatu: 0 },
+      selectedSlot: null,
+      bookings: JSON.parse(localStorage.getItem('arena_bookings')) || [
+        { id: 1, date: '2026-12-09', field: 'Lapangan A', customer: 'Allaika', startHour: 10, duration: 2, total: 255000, status: 'Lewat', eq: { bola: 1, cone: 0, sepatu: 0 } },
+        { id: 2, date: '2026-12-09', field: 'Lapangan B', customer: 'Dimas Saputra', startHour: 14, duration: 1, total: 100000, status: 'Digunakan', eq: { bola: 0, cone: 0, sepatu: 2 } },
+        { id: 3, date: '2026-12-09', field: 'Lapangan C', customer: 'Andi Pratama', startHour: 19, duration: 2, total: 205000, status: 'Dibooking', eq: { bola: 0, cone: 1, sepatu: 0 } }
+      ]
+    };
+
+    function formatRupiah(num) {
+      return 'Rp' + num.toLocaleString('id-ID');
+    }
+
+    function updateNavUI() {
+      const badge = document.getElementById('user-badge');
+      const btnIn = document.getElementById('btn-login-nav');
+      const btnOut = document.getElementById('btn-logout-nav');
+      if (state.currentUser) {
+        badge.textContent = state.currentUser.username + (state.currentUser.role === 'admin' ? ' (Admin)' : '');
+        badge.classList.remove('hidden');
+        btnIn.classList.add('hidden');
+        btnOut.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        btnIn.classList.remove('hidden');
+        btnOut.classList.add('hidden');
+      }
+    }
+
+    function navigate(view) {
+      ['login', 'beranda', 'lapangan', 'jadwal', 'alat', 'admin'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.add('hidden');
+      });
+
+      if (view === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        renderAdmin();
+      } else if (view === 'login') {
+        document.getElementById('view-login').classList.remove('hidden');
+      } else {
+        document.getElementById('view-beranda').classList.remove('hidden');
+        document.getElementById('view-lapangan').classList.remove('hidden');
+        document.getElementById('view-jadwal').classList.remove('hidden');
+        document.getElementById('view-alat').classList.remove('hidden');
+        if (view !== 'beranda') {
+          document.getElementById('view-' + view).scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }
+
+    function switchAuthRole(role) {
+      state.authRole = role;
+      state.isRegister = false;
+      const isAdmin = role === 'admin';
+      document.getElementById('tab-penyewa').className = isAdmin ? 'flex-1 py-2 rounded-lg text-gray-500' : 'flex-1 py-2 rounded-lg bg-white shadow-sm text-gray-900';
+      document.getElementById('tab-admin').className = isAdmin ? 'flex-1 py-2 rounded-lg bg-white shadow-sm text-gray-900' : 'flex-1 py-2 rounded-lg text-gray-500';
+      document.getElementById('auth-tag').textContent = isAdmin ? 'KHUSUS TIM ARENA' : 'UNTUK PEMAIN FUTSAL';
+      document.getElementById('auth-hero-title').textContent = isAdmin ? 'PANTAU OPERASIONAL.' : 'WAKTUNYA MAIN FUTSAL.';
+      document.getElementById('auth-hero-desc').textContent = isAdmin ? 'Lihat pemesanan dan perlengkapan yang digunakan di setiap lapangan.' : 'Booking lapangan dan lengkapi kebutuhan tim dalam satu akun.';
+      document.getElementById('auth-form-title').textContent = isAdmin ? 'MASUK ADMIN' : 'MASUK PENYEWA';
+      document.getElementById('auth-form-sub').textContent = isAdmin ? 'Gunakan akun dengan akses admin operasional.' : 'Masukkan username dan kata sandi akun Arena Anda.';
+      document.getElementById('auth-submit-btn').textContent = isAdmin ? 'Masuk sebagai admin →' : 'Masuk sebagai penyewa →';
+      document.getElementById('auth-toggle-register').classList.toggle('hidden', isAdmin);
+      document.getElementById('auth-admin-note').classList.toggle('hidden', !isAdmin);
+      document.getElementById('password-hint').classList.add('hidden');
+    }
+
+    function toggleRegisterMode() {
+      state.isRegister = !state.isRegister;
+      document.getElementById('auth-form-title').textContent = state.isRegister ? 'BUAT AKUN' : 'MASUK PENYEWA';
+      document.getElementById('auth-form-sub').textContent = state.isRegister ? 'Pilih username dan kata sandi untuk mulai booking.' : 'Masukkan username dan kata sandi akun Arena Anda.';
+      document.getElementById('auth-submit-btn').textContent = state.isRegister ? 'Buat akun penyewa →' : 'Masuk sebagai penyewa →';
+      document.getElementById('password-hint').classList.toggle('hidden', !state.isRegister);
+      document.getElementById('auth-register-link').textContent = state.isRegister ? 'Sudah punya akun? Masuk' : 'Daftar sebagai penyewa';
+    }
+
+    let useBackendDb = false;
+
+    async function checkBackendAndLoad(dateStr = '2026-12-09') {
+      try {
+        const res = await fetch(`api.php?action=bookings&date=${encodeURIComponent(dateStr)}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.bookings)) {
+            useBackendDb = true;
+            state.bookings = data.bookings;
+            renderSchedule();
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+              renderAdmin();
+            }
+            return;
+          }
+        }
+      } catch (err) {
+        useBackendDb = false;
+      }
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value;
+
+      if (state.isRegister && password.length < 10) {
+        alert('Kata sandi minimal 10 karakter!');
+        return;
+      }
+
+      if (useBackendDb) {
+        try {
+          const res = await fetch('auth.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: state.isRegister ? 'register' : 'login',
+              role: state.authRole,
+              username,
+              password
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            alert(data.error || 'Autentikasi gagal!');
+            return;
+          }
+          state.currentUser = data.user;
+          updateNavUI();
+          navigate(data.user.role === 'admin' ? 'admin' : 'beranda');
+          return;
+        } catch (err) {}
+      }
+
+      if (state.isRegister) {
+        state.currentUser = { username: username || 'Penyewa', role: 'penyewa' };
+        updateNavUI();
+        navigate('beranda');
+        return;
+      }
+
+      if (state.authRole === 'admin') {
+        if (username === 'upee' && password === 'admin12345') {
+          state.currentUser = { username: 'upee', role: 'admin' };
+          updateNavUI();
+          navigate('admin');
+        } else {
+          alert('Login admin gagal! Gunakan username: upee dan kata sandi: admin12345');
+        }
+      } else {
+        if (username === 'akiday' && password === 'penyewa123') {
+          state.currentUser = { username: 'akiday', role: 'penyewa' };
+          updateNavUI();
+          navigate('beranda');
+        } else {
+          alert('Login penyewa gagal! Gunakan username: akiday dan kata sandi: penyewa123');
+        }
+      }
+    }
+
+    function logout() {
+      state.currentUser = null;
+      updateNavUI();
+      navigate('login');
+    }
+
+    function selectFieldAndGo(fieldName) {
+      document.getElementById('filter-lapangan').value = fieldName;
+      renderSchedule();
+      document.getElementById('view-jadwal').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateEquipment(type, delta) {
+      state.cartEq[type] = Math.max(0, state.cartEq[type] + delta);
+      document.getElementById('qty-' + type).textContent = state.cartEq[type];
+      const totalItems = state.cartEq.bola + state.cartEq.cone + state.cartEq.sepatu;
+      document.getElementById('cart-summary-badge').textContent = `${totalItems} item dipilih untuk booking`;
+    }
+
+    function getSlotStatus(field, hourInt, dateStr) {
+      if (dateStr === '2026-12-09' && hourInt < 14) return 'Lewat';
+      const found = state.bookings.find(b => b.date === dateStr && b.field === field && hourInt >= b.startHour && hourInt < (b.startHour + b.duration));
+      if (found) return found.status;
+      return 'Tersedia';
+    }
+
+    function renderSchedule() {
+      const dateStr = document.getElementById('schedule-date').value;
+      const filter = document.getElementById('filter-lapangan').value;
+      const container = document.getElementById('schedule-container');
+      const fields = filter === 'ALL' ? ['Lapangan A', 'Lapangan B', 'Lapangan C'] : [filter];
+
+      container.innerHTML = fields.map(field => {
+        const slotsHtml = HOURS.map(hStr => {
+          const hInt = parseInt(hStr.split(':')[0], 10);
+          const status = getSlotStatus(field, hInt, dateStr);
+          const cls = status === 'Tersedia' ? 'slot-tersedia' : status === 'Dibooking' ? 'slot-dibooking' : status === 'Digunakan' ? 'slot-digunakan' : 'slot-lewat';
+          const clickAttr = status === 'Tersedia' ? `onclick="openBookingModal('${field}', ${hInt})"` : '';
+          return `<button ${clickAttr} class="py-2.5 px-3 rounded-xl text-xs font-bold text-center transition ${cls}">${hStr}</button>`;
+        }).join('');
+
+        return `
+          <div>
+            <h4 class="font-extrabold text-sm mb-3">${field}</h4>
+            <div class="grid grid-cols-4 sm:grid-cols-7 md:grid-cols-14 gap-2">${slotsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBookingModal(field, startHour) {
+      if (!state.currentUser) {
+        alert('Silakan masuk sebagai penyewa terlebih dahulu.');
+        navigate('login');
+        return;
+      }
+      state.selectedSlot = { field, startHour, date: document.getElementById('schedule-date').value };
+      document.getElementById('modal-subtitle').textContent = `${field} · ${state.selectedSlot.date}`;
+      document.getElementById('modal-customer-name').value = state.currentUser.username;
+      document.getElementById('modal-eq-bola').value = state.cartEq.bola;
+      document.getElementById('modal-eq-cone').value = state.cartEq.cone;
+      document.getElementById('modal-eq-sepatu').value = state.cartEq.sepatu;
+      recalculateModalTotal();
+      document.getElementById('booking-modal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+    }
+
+    function recalculateModalTotal() {
+      if (!state.selectedSlot) return;
+      const dur = parseInt(document.getElementById('modal-duration').value, 10);
+      const rate = FIELD_RATES[state.selectedSlot.field];
+      const fieldTotal = rate * dur;
+
+      const qBola = parseInt(document.getElementById('modal-eq-bola').value || 0, 10);
+      const qCone = parseInt(document.getElementById('modal-eq-cone').value || 0, 10);
+      const qSepatu = parseInt(document.getElementById('modal-eq-sepatu').value || 0, 10);
+      const eqTotal = (qBola * EQ_RATES.bola) + (qCone * EQ_RATES.cone) + (qSepatu * EQ_RATES.sepatu);
+
+      const endHour = state.selectedSlot.startHour + dur;
+      const startFmt = String(state.selectedSlot.startHour).padStart(2, '0') + ':00';
+      const endFmt = String(endHour).padStart(2, '0') + ':00';
+
+      document.getElementById('modal-time-price').textContent = `${startFmt}–${endFmt} WIB · ${formatRupiah(fieldTotal)} untuk lapangan`;
+      document.getElementById('modal-grand-total').textContent = formatRupiah(fieldTotal + eqTotal);
+    }
+
+    async function confirmBooking() {
+      const dur = parseInt(document.getElementById('modal-duration').value, 10);
+      const customer = document.getElementById('modal-customer-name').value.trim() || 'Penyewa';
+      const qBola = parseInt(document.getElementById('modal-eq-bola').value || 0, 10);
+      const qCone = parseInt(document.getElementById('modal-eq-cone').value || 0, 10);
+      const qSepatu = parseInt(document.getElementById('modal-eq-sepatu').value || 0, 10);
+      const total = (FIELD_RATES[state.selectedSlot.field] * dur) + (qBola * EQ_RATES.bola) + (qCone * EQ_RATES.cone) + (qSepatu * EQ_RATES.sepatu);
+
+      if (useBackendDb) {
+        try {
+          const res = await fetch('api.php?action=create_booking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              date: state.selectedSlot.date,
+              field: state.selectedSlot.field,
+              customer,
+              startHour: state.selectedSlot.startHour,
+              duration: dur,
+              eq: { bola: qBola, cone: qCone, sepatu: qSepatu }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            closeBookingModal();
+            await checkBackendAndLoad(state.selectedSlot.date);
+            alert('Booking berhasil disimpan ke database MySQL dan tersinkron ke Panel Admin!');
+            return;
+          }
+        } catch (err) {}
+      }
+
+      state.bookings.push({
+        id: Date.now(),
+        date: state.selectedSlot.date,
+        field: state.selectedSlot.field,
+        customer,
+        startHour: state.selectedSlot.startHour,
+        duration: dur,
+        total,
+        status: 'Dibooking',
+        eq: { bola: qBola, cone: qCone, sepatu: qSepatu }
+      });
+
+      localStorage.setItem('arena_bookings', JSON.stringify(state.bookings));
+      closeBookingModal();
+      renderSchedule();
+      alert('Booking berhasil dikonfirmasi dan tersinkron ke Panel Admin!');
+    }
+
+    function switchAdminTab(tab) {
+      const isBooking = tab === 'booking';
+      document.getElementById('admin-tab-booking').className = isBooking ? 'px-4 py-2 rounded-xl text-xs font-bold bg-gray-900 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-300 text-gray-700';
+      document.getElementById('admin-tab-alat').className = !isBooking ? 'px-4 py-2 rounded-xl text-xs font-bold bg-gray-900 text-white' : 'px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-300 text-gray-700';
+      document.getElementById('admin-panel-booking').classList.toggle('hidden', !isBooking);
+      document.getElementById('admin-panel-alat').classList.toggle('hidden', isBooking);
+    }
+
+    function renderAdmin() {
+      const dateStr = document.getElementById('admin-date').value;
+      const list = state.bookings.filter(b => b.date === dateStr);
+
+      document.getElementById('admin-kpi-total').textContent = list.length;
+      const activeBookings = list.filter(b => b.status === 'Digunakan');
+      document.getElementById('admin-kpi-active').textContent = activeBookings.length;
+      const activeTools = activeBookings.reduce((acc, b) => acc + b.eq.bola + b.eq.cone + b.eq.sepatu, 0);
+      document.getElementById('admin-kpi-tools').textContent = activeTools;
+
+      document.getElementById('admin-panel-booking').innerHTML = list.map(b => {
+        const startFmt = String(b.startHour).padStart(2, '0') + ':00';
+        const endFmt = String(b.startHour + b.duration).padStart(2, '0') + ':00';
+        return `
+          <div class="flex flex-wrap items-center justify-between p-4 rounded-xl border border-gray-200 gap-3">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-gray-100">${b.field}</span>
+              <h4 class="font-extrabold text-base mt-1">${b.customer}</h4>
+              <p class="text-xs text-gray-500">${startFmt}–${endFmt} WIB · ${b.duration} jam</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="font-black text-sm">${formatRupiah(b.total)}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${b.status === 'Digunakan' ? 'bg-blue-100 text-blue-800' : b.status === 'Dibooking' ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-gray-600'}">${b.status}</span>
+              <span class="text-xs font-semibold text-emerald-600">✓ Sinkron</span>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-sm text-gray-500">Belum ada transaksi booking pada tanggal ini.</p>';
+
+      document.getElementById('admin-equipment-list').innerHTML = list.map(b => {
+        const startFmt = String(b.startHour).padStart(2, '0') + ':00';
+        const endFmt = String(b.startHour + b.duration).padStart(2, '0') + ':00';
+        const items = [];
+        if (b.eq.bola > 0) items.push(`Bola Futsal (${b.eq.bola} unit)`);
+        if (b.eq.sepatu > 0) items.push(`Sepatu Futsal (${b.eq.sepatu} unit)`);
+        if (b.eq.cone > 0) items.push(`Cone Latihan (${b.eq.cone} unit)`);
+        return `
+          <div class="p-4 rounded-xl border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-extrabold text-sm">${b.field} · <span class="font-normal text-gray-500">${startFmt}–${endFmt} WIB (${b.duration} jam)</span></h4>
+              <p class="text-xs font-semibold text-gray-800 mt-1">${items.length ? items.join(' · ') : 'Tidak menyewa alat tambahan'}</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100">${b.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    updateNavUI();
+    updateEquipment('bola', 0);
+    renderSchedule();
+    checkBackendAndLoad(document.getElementById('schedule-date').value);
+  </script>
+</body>
+</html>
